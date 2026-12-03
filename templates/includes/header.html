@@ -1,0 +1,21 @@
+<header>
+    <nav>
+        <div class="logo">
+            <h1>Medical Guardes</h1>
+        </div>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'accounts:dashboard' %}">Tableau de Bord</a>
+                <a href="{% url 'gardes:liste' %}">Gardes</a>
+                <a href="{% url 'messagerie:inbox' %}">Messagerie</a>
+                <a href="{% url 'gardes:mes_gardes' %}">Mes Gardes</a>
+                <a href="{% url 'gardes:calendrier' %}">Calendrier</a>
+                <a href="{% url 'accounts:profile' %}">Profil</a>
+                <a href="{% url 'accounts:logout' %}">Déconnexion</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Connexion</a>
+                <a href="{% url 'accounts:register_medecin' %}">Inscription</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

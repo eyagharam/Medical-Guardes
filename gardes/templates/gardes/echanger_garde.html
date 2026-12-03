@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Proposer un Échange - Medical Guardes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="fw-bold text-primary mb-4">
+                <i class="fas fa-sync-alt me-2"></i>Proposer un Échange
+            </h2>
+            
+            <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+                <div class="card-header bg-light border-bottom p-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-clipboard-list me-2 text-primary"></i>Garde concernée
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small text-uppercase fw-bold">Hôpital</p>
+                            <p class="fs-5 fw-medium text-dark mb-0">{{ garde.hopital }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small text-uppercase fw-bold">Service</p>
+                            <p class="fs-5 fw-medium text-dark mb-0">{{ garde.service }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small text-uppercase fw-bold">Type</p>
+                            <p class="fs-5 fw-medium text-dark mb-0">{{ garde.get_type_garde_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small text-uppercase fw-bold">Date</p>
+                            <p class="fs-5 fw-medium text-dark mb-0">
+                                {{ garde.date_debut|date:"d/m/Y H:i" }} <i class="fas fa-arrow-right mx-2 text-muted small"></i> {{ garde.date_fin|date:"d/m/Y H:i" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="{{ form.message.id_for_label }}" class="form-label fw-bold text-dark">
+                                <i class="far fa-comment-alt me-2"></i>Message d'échange
+                            </label>
+                            {{ form.message }}
+                            {% if form.message.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.message.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Expliquez brièvement pourquoi vous souhaitez échanger cette garde.</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end pt-3 border-top">
+                            <a href="{% url 'gardes:mes_gardes' %}" class="btn btn-light px-4 me-md-2">
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn btn-success px-4 fw-bold">
+                                <i class="fas fa-paper-plane me-2"></i>Envoyer la demande
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom style for the textarea if crispy is not doing it fully or if manual rendering is used */
+textarea.form-control {
+    min-height: 150px;
+    resize: vertical;
+}
+/* Ensure form controls look good even if not using crispy class directly in template logic (though form usually has it) */
+textarea {
+    display: block;
+    width: 100%;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: .25rem;
+    transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+textarea:focus {
+    color: #212529;
+    background-color: #fff;
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+}
+</style>
+{% endblock %}

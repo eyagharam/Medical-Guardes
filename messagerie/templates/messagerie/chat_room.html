@@ -1,0 +1,139 @@
+<!-- messagerie/templates/messagerie/chat_room.html -->
+{% extends 'base.html' %}
+
+{% block title %}Chat avec {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Conversation avec {{ other_user.username }}</h2>
+            
+            <!-- Retour à la boîte de réception -->
+            <a href="{% url 'messagerie:inbox' %}" class="btn btn-secondary mb-3">
+                ← Retour aux conversations
+            </a>
+            
+            <!-- Zone de chat -->
+            <div class="card">
+                <div class="card-header">
+                    Messages
+                </div>
+                <div class="card-body" style="height: 400px; overflow-y: scroll;" id="chat-messages">
+                    <!-- Messages seront chargés ici via JS/WebSocket -->
+                    {% for message in messages %}
+                    <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %} mb-2">
+                        <strong>{{ message.sender.username }}:</strong>
+                        <p>{{ message.content }}</p>
+                        <small class="text-muted">{{ message.timestamp|date:"H:i" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <div class="input-group">
+                        <input type="text" 
+                               id="chat-message-input" 
+                               class="form-control" 
+                               placeholder="Écrivez votre message..."
+                               autocomplete="off">
+                        <button class="btn btn-primary" id="chat-message-submit">
+                            Envoyer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Passer les variables au JavaScript -->
+{{ room_name|json_script:"room-name" }}
+{{ request.user.username|json_script:"username" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Récupérer les variables du template
+    const roomName = JSON.parse(document.getElementById('room-name').textContent);
+    const userName = JSON.parse(document.getElementById('username').textContent);
+    
+    // Connexion WebSocket
+    const chatSocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+    );
+    
+    // Quand un message arrive
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        
+        // Créer l'élément message
+        const messageElement = document.createElement('div');
+        messageElement.classList.add('message', 'mb-2');
+        
+        if (data.sender === userName) {
+            messageElement.classList.add('sent');
+            messageElement.innerHTML = `
+                <strong>Vous:</strong>
+                <p>${data.message}</p>
+                <small class="text-muted">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</small>
+            `;
+        } else {
+            messageElement.classList.add('received');
+            messageElement.innerHTML = `
+                <strong>${data.sender}:</strong>
+                <p>${data.message}</p>
+                <small class="text-muted">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</small>
+            `;
+        }
+        
+        // Ajouter au chat
+        document.querySelector('#chat-messages').appendChild(messageElement);
+        
+        // Scroll vers le bas
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+    
+    // Gérer la fermeture
+    chatSocket.onclose = function(e) {
+        console.log('WebSocket déconnecté');
+    };
+    
+    // Envoyer un message
+    document.querySelector('#chat-message-input').focus();
+    
+    document.querySelector('#chat-message-input').onkeyup = function(e) {
+        if (e.key === 'Enter') {
+            document.querySelector('#chat-message-submit').click();
+        }
+    };
+    
+    document.querySelector('#chat-message-submit').onclick = function() {
+        const messageInput = document.querySelector('#chat-message-input');
+        const message = messageInput.value.trim();
+        
+        if (message) {
+            chatSocket.send(JSON.stringify({
+                'message': message,
+                // 'sender': userName, // Plus nécessaire, géré par le backend
+                // 'room': roomName    // Plus nécessaire, géré par l'URL
+            }));
+            messageInput.value = '';
+        }
+    };
+</script>
+
+<style>
+    .message.sent {
+        text-align: right;
+        color: #007bff;
+    }
+    .message.received {
+        text-align: left;
+        color: #28a745;
+    }
+    .message p {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}

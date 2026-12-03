@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails de la garde - Medical Guardes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-primary mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Détails de la Garde
+                </h2>
+                {% if garde.medecin == user %}
+                    <a href="{% url 'gardes:mes_gardes' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à mes gardes
+                    </a>
+                {% else %}
+                    <a href="{% url 'gardes:liste' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="card-header bg-white p-4 border-bottom">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div>
+                            <h3 class="fw-bold text-dark mb-1">{{ garde.hopital }}</h3>
+                            <p class="text-muted mb-0 fs-5">
+                                <i class="fas fa-clinic-medical me-2 text-info"></i>{{ garde.service }}
+                            </p>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2 fs-6 
+                            {% if garde.status == 'disponible' %}bg-success
+                            {% elif garde.status == 'reservee' %}bg-primary
+                            {% elif garde.status == 'annulee' %}bg-danger
+                            {% else %}bg-warning{% endif %}">
+                            {{ garde.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Info Grid -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 h-100">
+                                <small class="text-muted text-uppercase fw-bold d-block mb-2">Type de garde</small>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-white p-2 text-primary shadow-sm me-3">
+                                        <i class="fas fa-user-md fa-lg"></i>
+                                    </div>
+                                    <span class="fs-5 fw-medium text-dark">{{ garde.get_type_garde_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 h-100">
+                                <small class="text-muted text-uppercase fw-bold d-block mb-2">Médecin</small>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-white p-2 text-primary shadow-sm me-3">
+                                        <i class="fas fa-user-circle fa-lg"></i>
+                                    </div>
+                                    <span class="fs-5 fw-medium text-dark">Dr. {{ garde.medecin.first_name }} {{ garde.medecin.last_name }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 h-100">
+                                <small class="text-muted text-uppercase fw-bold d-block mb-2">Début</small>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-white p-2 text-success shadow-sm me-3">
+                                        <i class="far fa-calendar-check fa-lg"></i>
+                                    </div>
+                                    <span class="fs-5 fw-medium text-dark">{{ garde.date_debut|date:"d/m/Y H:i" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 h-100">
+                                <small class="text-muted text-uppercase fw-bold d-block mb-2">Fin</small>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-white p-2 text-danger shadow-sm me-3">
+                                        <i class="far fa-calendar-times fa-lg"></i>
+                                    </div>
+                                    <span class="fs-5 fw-medium text-dark">{{ garde.date_fin|date:"d/m/Y H:i" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if garde.tarif_horaire %}
+                        <div class="col-12">
+                            <div class="p-3 bg-light rounded-3">
+                                <small class="text-muted text-uppercase fw-bold d-block mb-2">Tarif horaire</small>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-white p-2 text-warning shadow-sm me-3">
+                                        <i class="fas fa-euro-sign fa-lg"></i>
+                                    </div>
+                                    <span class="fs-4 fw-bold text-dark">{{ garde.tarif_horaire }} €</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    {% if garde.description %}
+                    <div class="mb-4">
+                        <h5 class="fw-bold text-dark mb-3">
+                            <i class="fas fa-align-left me-2 text-primary"></i>Description
+                        </h5>
+                        <div class="p-4 bg-light rounded-3 border-start border-4 border-primary">
+                            <p class="mb-0 text-secondary" style="line-height: 1.6;">{{ garde.description }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-wrap gap-3 mt-4 pt-4 border-top">
+                        {% if garde.medecin == user and garde.status == 'disponible' and demandes %}
+                        <div class="w-100">
+                            <div class="mt-3 p-3 bg-light rounded-3">
+                                <h6 class="fw-bold mb-3"><i class="fas fa-user-clock me-2 text-primary"></i>Demandes reçues</h6>
+                                <ul class="list-group list-group-flush">
+                                    {% for e in demandes %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>Dr. {{ e.medecin_demandeur.get_full_name }}</strong>
+                                            <small class="d-block text-muted">Envoyée le {{ e.date_demande|date:"d/m/Y H:i" }}</small>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'gardes:accepter_echange' e.id %}" class="btn btn-outline-success btn-sm">
+                                                <i class="fas fa-check me-1"></i>Accepter
+                                            </a>
+                                            <a href="{% url 'gardes:refuser_echange' e.id %}" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-times me-1"></i>Refuser
+                                            </a>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Future actions like "Contact" or "Edit" could go here -->
+                        {% if user.is_authenticated and garde.medecin != user %}
+                            {% if garde.status == 'disponible' %}
+                            <a href="{% url 'gardes:postuler_garde' garde.id %}" class="btn btn-warning btn-lg flex-grow-1">
+                                <i class="fas fa-handshake me-2"></i>Postuler à la garde
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'messagerie:start_conversation' garde.medecin.id %}" class="btn btn-primary btn-lg flex-grow-1">
+                                <i class="fas fa-envelope me-2"></i>Contacter le médecin
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0"><i class="fas fa-user-edit me-2"></i>Mon Profil</h2>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <h4 class="mb-3 text-secondary border-bottom pb-2">Informations personnelles</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.first_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.last_name|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.email|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.telephone|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {{ user_form.adresse|as_crispy_field }}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.ville|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ user_form.code_postal|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        {% if profil_form %}
+                            <h4 class="mb-3 mt-4 text-secondary border-bottom pb-2">Informations professionnelles</h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.specialite|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ user_form.numero_ordre|as_crispy_field }}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    {{ profil_form.etablissement|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ profil_form.experience|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ profil_form.tarif_horaire|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3 d-flex align-items-center">
+                                    {{ profil_form.disponibilite|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            {{ profil_form.cv|as_crispy_field }}
+                        {% endif %}
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i> Enregistrer les modifications
+                            </button>
+                            <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i> Retour au tableau de bord
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

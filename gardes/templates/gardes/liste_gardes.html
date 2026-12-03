@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Gardes Disponibles | Medical Guardes{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-primary"><i class="fas fa-search-plus me-2"></i>Gardes Disponibles</h1>
+        <p class="text-muted mb-0">Trouvez et réservez des gardes correspondant à vos critères.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <a href="{% url 'gardes:proposer_garde' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Proposer une garde
+        </a>
+    </div>
+</div>
+
+{% if gardes_disponibles %}
+<div class="row g-4">
+    {% for garde in gardes_disponibles %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <span class="badge bg-primary rounded-pill">{{ garde.get_type_garde_display }}</span>
+                <small class="text-muted"><i class="far fa-clock me-1"></i>{{ garde.date_debut|timesince }}</small>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title text-dark mb-3">{{ garde.hopital }}</h5>
+                <p class="card-text text-muted mb-2"><i class="fas fa-clinic-medical me-2 text-info"></i>{{ garde.service }}</p>
+                <p class="card-text text-muted mb-2"><i class="fas fa-calendar-day me-2 text-warning"></i>{{ garde.date_debut|date:"d/m/Y H:i" }}</p>
+                <p class="card-text text-muted mb-3"><i class="fas fa-user-md me-2 text-secondary"></i>Dr. {{ garde.medecin.last_name }}</p>
+                
+                {% if garde.tarif_horaire %}
+                    <h4 class="text-success mb-0">{{ garde.tarif_horaire }}€<small class="text-muted fs-6">/h</small></h4>
+                {% else %}
+                     <span class="text-muted fst-italic">Tarif non renseigné</span>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white border-0 pt-0 pb-3">
+                <div class="d-grid">
+                    <a href="{% url 'gardes:detail_garde' garde.id %}" class="btn btn-outline-primary mb-2">Voir les détails</a>
+                    <a href="{% url 'gardes:postuler_garde' garde.id %}" class="btn btn-success">Postuler</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="mb-4 text-muted opacity-25">
+        <i class="fas fa-search fa-4x"></i>
+    </div>
+    <h4>Aucune garde disponible</h4>
+    <p class="text-muted">Revenez plus tard ou proposez votre propre garde.</p>
+</div>
+{% endif %}
+{% endblock %}
